@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chart Map</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper:#f6f7f3; --panel:#fff; --ink:#202c25; --muted:#4b5f55;
+    --border:#d6e0d9; --green:#105d43; --green-pale:#e8f4eb;
+    --amber:#805516; --amber-pale:#fcf1d9; --purple:#65518a;
+    font: 15px/1.45 "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); background:var(--paper); }
+  button, select, textarea { font:inherit; }
+  button { cursor:pointer; }
+  button:disabled { cursor:default; opacity:.52; }
+  button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline:3px solid #067854; outline-offset:3px;
+  }
+  a { color:var(--green); }
+  header { padding:26px max(18px,calc((100vw - 1250px)/2)) 28px; background:#1c3a30; color:#f4f8f4; }
+  header h1 { margin:0 0 7px; font-size:clamp(25px,4vw,39px); line-height:1.12; }
+  header p { margin:0; color:#dfede4; max-width:74ch; }
+  header a { color:#c5f4d9; }
+  nav { display:flex; flex-wrap:wrap; gap:8px; padding:10px max(18px,calc((100vw - 1250px)/2)); background:#fff; border-bottom:1px solid var(--border); }
+  button, select, textarea { color:var(--ink); border:1px solid var(--border); border-radius:8px; background:var(--panel); }
+  button { padding:7px 11px; }
+  button:hover { border-color:#61947d; background:#eff8f1; }
+  button[aria-current="page"], .primary { color:white; background:var(--green); border-color:var(--green); }
+  main { max-width:1286px; margin:auto; padding:20px 18px 32px; }
+  h2 { margin:0 0 12px; line-height:1.19; }
+  h3 { margin:14px 0 6px; font-size:15px; }
+  p { margin:0 0 10px; }
+  .muted { color:var(--muted); }
+  .tag { display:inline-block; padding:2px 7px; background:var(--green-pale); color:var(--green); border-radius:4px; font-size:12px; font-weight:650; }
+  .tag.pending { background:var(--amber-pale); color:var(--amber); }
+  .overview { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr)); gap:12px; }
+  .workflow-card { padding:15px; text-align:left; border-top:3px solid #4c836d; min-height:115px; }
+  .workflow-card strong { display:block; font-size:17px; margin-bottom:6px; }
+  .workflow-card .tag { margin-top:8px; }
+  .work { display:grid; grid-template-columns:minmax(0,1fr) minmax(255px,310px); gap:12px; }
+  .pane { border:1px solid var(--border); border-radius:9px; background:var(--panel); padding:15px; min-width:0; overflow-wrap:anywhere; }
+  .case { display:flex; align-items:end; gap:9px 13px; flex-wrap:wrap; margin:10px 0 13px; }
+  .case label { display:grid; gap:3px; font-size:13px; }
+  select { padding:6px 8px; max-width:100%; }
+  .flow-scroll { overflow:auto; border:1px solid var(--border); border-radius:9px; background:#f7faf7; }
+  .flow { position:relative; padding:16px; display:flex; gap:38px; align-items:start; width:max-content; min-width:100%; }
+  .flow svg { position:absolute; inset:0; height:100%; width:100%; pointer-events:none; }
+  .column { position:relative; display:grid; gap:14px; width:150px; }
+  .node { min-height:55px; padding:8px; text-align:left; line-height:1.3; border-left:3px solid #719987; overflow-wrap:anywhere; }
+  .node.pending { background:var(--amber-pale); border-left-color:#b9853d; }
+  .node.outcome { border-left-color:#278767; }
+  .node.on-path { background:var(--green-pale); border-color:#4e9676; }
+  .node[aria-current="true"] { outline:2px solid var(--green); outline-offset:2px; }
+  .node small { display:block; color:var(--muted); margin-bottom:2px; }
+  .short { font-size:13px; }
+  .note { margin:10px 0; padding:9px; border-radius:7px; background:var(--green-pale); color:#174b35; }
+  .note.pending { background:var(--amber-pale); color:var(--amber); }
+  .stack { display:grid; gap:8px; }
+  .choice, .record { border:1px solid var(--border); padding:10px; border-radius:8px; }
+  .choice strong, .record strong { display:block; margin-bottom:4px; }
+  .choice button { margin-top:7px; }
+  .trail { margin:8px 0; padding-left:21px; }
+  .trail li { padding:2px 0; }
+  .text-button { border:0; padding:0; background:none; color:var(--green); text-decoration:underline; text-align:left; }
+  .edit label { display:block; margin-top:9px; }
+  .edit select, .edit textarea { display:block; width:100%; padding:7px; margin:3px 0 9px; }
+  .edit textarea { min-height:74px; resize:vertical; }
+  .row { display:flex; flex-wrap:wrap; gap:7px; }
+  #notice { position:relative; display:block; max-width:1286px; margin:auto; padding:7px 18px 0; color:var(--green); }
+  #notice:empty { display:none; }
+  @media(max-width:800px) { .work { grid-template-columns:minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<header><h1 id="map-title">Chart Map</h1><p id="destination"></p><div id="map-source"></div></header>
+<nav id="navigation" aria-label="Chart views"></nav>
+<output id="notice" role="status"></output>
+<main id="screen"></main>
+<script type="application/json" id="snapshot">__DESIGN_SNAPSHOT__</script>
+<script>__TRACE_ENGINE__</script>
+<script>
+"use strict";
+
+const {design, revision} = JSON.parse(document.getElementById("snapshot").textContent);
+const {map, workflows, decisions} = design;
+const screen = document.getElementById("screen");
+const nav = document.getElementById("navigation");
+const facts = Object.create(null);
+const choices = Object.create(null);
+let edits = [];
+let view = "overview";
+let activeId = null;
+let selected = null;
+let running = false;
+let draw = null;
+
+function make(tag, text = "", className = "") {
+  const element = document.createElement(tag);
+  if (text) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+function button(label, action, className) {
+  const element = make("button",label,className);
+  element.type = "button";
+  element.addEventListener("click",action);
+  return element;
+}
+function add(parent, tag, text, className) {
+  if (text) parent.append(make(tag,text,className));
+}
+function source(parent, url, label) {
+  if (!url) return;
+  if (!/^https?:\/\//i.test(url)) return add(parent,"div",url,"short muted");
+  const link = make("a",label,"short");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  parent.append(link);
+}
+function announce(message) {
+  document.getElementById("notice").textContent = message;
+}
+function navigate(target, id = null) {
+  if (id !== null && id !== activeId) {
+    activeId = id;
+    selected = workflows[id].entry;
+    running = false;
+    for (const key of Object.keys(facts)) delete facts[key];
+    for (const key of Object.keys(choices)) delete choices[key];
+  }
+  view = target;
+  announce("");
+  render();
+}
+function overview() {
+  const grid = make("div","","overview");
+  add(screen,"h2","Workflows");
+  for (const [id, workflow] of Object.entries(workflows)) {
+    const pending = Object.values(workflow.nodes).filter(node => node.kind === "pending").length;
+    const card = button("",() => navigate("workflow",id),"workflow-card");
+    add(card,"strong",workflow.title);
+    add(card,"div",workflow.summary,"muted");
+    const related = [...new Set(Object.values(workflow.nodes).map(node => node.workflow).filter(Boolean))];
+    if (related.length) add(card,"div","Related: " + related.map(key => workflows[key].title).join(", "),"short muted");
+    if (pending) add(card,"span",pending + (pending === 1 ? " open decision" : " open decisions"),"tag pending");
+    grid.append(card);
+  }
+  if (!grid.childElementCount) add(grid,"p","The map has no modeled workflows yet.");
+  screen.append(grid);
+}
+function decisionSource(parent, id) {
+  const entry = decisions[id];
+  if (!entry) return;
+  add(parent,"strong",entry.title);
+  add(parent,"div",entry.state === "resolved" ? "Resolved" : entry.state === "closed" ? "Closed" : "Open",
+    entry.state === "open" ? "tag pending" : "tag");
+  add(parent,"p",entry.summary,"short");
+  source(parent,entry.source,"Open Wayfinder issue");
+}
+function decisionOverview() {
+  add(screen,"h2","Wayfinder decisions");
+  const list = make("div","","stack");
+  for (const [id, entry] of Object.entries(decisions)) {
+    const record = make("section","","record");
+    decisionSource(record,id);
+    if (entry.blockers?.length) {
+      add(record,"div","Blocked by " + entry.blockers.map(key => decisions[key].title).join(", "),"short muted");
+    }
+    for (const [key, workflow] of Object.entries(workflows)) {
+      const item = Object.entries(workflow.nodes).find(([,node]) => node.decision === id);
+      if (item) record.append(button("Open " + workflow.title,() => {
+        navigate("workflow",key);
+        inspect(item[0]);
+      },"text-button"));
+    }
+    list.append(record);
+  }
+  if (!list.childElementCount) add(list,"p","No Wayfinder decisions are linked yet.");
+  screen.append(list);
+}
+function svg(tag, attributes) {
+  const element = document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for (const [key,value] of Object.entries(attributes)) element.setAttribute(key,value);
+  return element;
+}
+function diagram(workflow, trace) {
+  const scroll = make("div","","flow-scroll");
+  const flow = make("div","","flow");
+  scroll.setAttribute("aria-label","Workflow diagram");
+  scroll.tabIndex = 0;
+  const lines = svg("svg",{"aria-hidden":"true"});
+  flow.append(lines);
+  const cards = new Map();
+  const layers = flowLayers(workflow);
+  for (const layer of layers) {
+    const column = make("div","","column");
+    for (const id of layer) {
+      const node = workflow.nodes[id];
+      const card = button("",() => inspect(id),
+        "node " + node.kind + (trace?.path.includes(id) ? " on-path" : ""));
+      if (id === selected) card.setAttribute("aria-current","true");
+      add(card,"small",({pending:"Decision pending",condition:"Condition",step:"Step",outcome:"Outcome"})[node.kind]);
+      add(card,"strong",node.title);
+      column.append(card);
+      cards.set(id,card);
+    }
+    flow.append(column);
+  }
+  scroll.append(flow);
+  draw = () => {
+    const origin = flow.getBoundingClientRect();
+    lines.replaceChildren();
+    const tones = {normal:"#648178", active:"#156547", alternative:"#805516", proposal:"#65518a"};
+    const defs = svg("defs",{});
+    for (const [id,color] of Object.entries(tones)) {
+      const marker = svg("marker",{id:"arrow-"+id,viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto"});
+      marker.append(svg("path",{d:"M 0 0 L 10 5 L 0 10 z",fill:color}));
+      defs.append(marker);
+    }
+    lines.append(defs);
+    const drawLink = (from, to, tone, label) => {
+      const a = cards.get(from).getBoundingClientRect();
+      const b = cards.get(to).getBoundingClientRect();
+      const right = b.left > a.left;
+      const left = b.left < a.left;
+      const x = (left ? a.left : a.right) - origin.left;
+      const x2 = (right ? b.left : b.right) - origin.left;
+      const y = a.top + a.height/2 - origin.top;
+      const y2 = b.top + b.height/2 - origin.top;
+      const bend = (left ? -1 : 1) * Math.max(27, Math.abs(x2-x)/2);
+      const end = right || left ? -bend : bend;
+      const path = svg("path",{d:`M ${x} ${y} C ${x+bend} ${y}, ${x2+end} ${y2}, ${x2} ${y2}`,
+        stroke:tones[tone],fill:"none", "stroke-width":tone==="active"?2.8:1.55,
+        "stroke-dasharray":["alternative","proposal"].includes(tone)?"5 4":"none",
+        "marker-end":"url(#arrow-"+tone+")"});
+      lines.append(path);
+      if (label && right && Math.abs(x2-x) <= 55) {
+        const text = svg("text",{x:(x+x2)/2,y:(y+y2)/2-5,"text-anchor":"middle",fill:tones[tone],
+          "font-size":10,style:"paint-order:stroke;stroke:#f7faf7;stroke-width:3px;stroke-linejoin:round"});
+        text.textContent = label;
+        lines.append(text);
+      }
+    };
+    for (const [from,node] of Object.entries(workflow.nodes)) {
+      for (const edge of transitions(node)) {
+        const onPath = trace?.followed.get(from) === edge.key;
+        const tone = onPath ? "active" : node.kind === "pending" ? "alternative" : "normal";
+        drawLink(from,edge.target,tone,node.kind === "condition" ? edge.label : "");
+      }
+    }
+    for (const edit of edits.filter(entry => entry.workflow === activeId && entry.kind === "change-transition")) {
+      drawLink(edit.node,edit.after,"proposal","");
+    }
+  };
+  return scroll;
+}
+function traceLabel(workflow, result) {
+  const node = workflow.nodes[result.id];
+  if (result.status === "pending") return "Decision pending · " + node.title;
+  if (result.status === "missing-input") return "Input needed · " + workflow.facts[node.fact];
+  if (result.status === "cycle") return "Repeated step · " + node.title;
+  return "Outcome · " + node.title;
+}
+function traceCase(workflow) {
+  running = true;
+  selected = traceWorkflow(workflow,facts,choices).id;
+  render();
+}
+function caseControls(workflow) {
+  const form = make("form","","case");
+  for (const [key,text] of Object.entries(workflow.facts)) {
+    const label = make("label",text);
+    const select = make("select");
+    for (const [value,title] of [["","Choose"],["yes","Yes"],["no","No"]]) {
+      const option = make("option",title);
+      option.value = value;
+      select.append(option);
+    }
+    select.value = typeof facts[key] === "boolean" ? (facts[key] ? "yes" : "no") : "";
+    select.addEventListener("change",() => {
+      if (select.value === "") delete facts[key];
+      else facts[key] = select.value === "yes";
+    });
+    label.append(select);
+    form.append(label);
+  }
+  const run = make("button","Trace case","primary");
+  run.type = "submit";
+  form.append(run);
+  if (running) form.append(button("Reset case",() => {
+    for (const key of Object.keys(facts)) delete facts[key];
+    for (const key of Object.keys(choices)) delete choices[key];
+    running = false;
+    selected = workflow.entry;
+    render();
+  }));
+  form.addEventListener("submit",event => {event.preventDefault(); traceCase(workflow);});
+  return form;
+}
+function inspect(id) {
+  const scroll = screen.querySelector(".flow-scroll");
+  const offset = scroll?.scrollLeft || 0;
+  selected = id;
+  render();
+  const replacement = screen.querySelector(".flow-scroll");
+  if (replacement) replacement.scrollLeft = offset;
+  const detail = document.getElementById("inspector");
+  detail?.focus({preventScroll:true});
+  if (detail && matchMedia("(max-width:800px)").matches) detail.scrollIntoView({block:"start"});
+}
+function feedbackForm(workflow, panel, edge, alternatives) {
+  panel.querySelector(".edit")?.remove();
+  const form = make("form","","record edit");
+  const targetLabel = make("label","New destination");
+  const select = make("select");
+  for (const [id,node] of Object.entries(workflow.nodes)) {
+    if (id === edge.target) continue;
+    const option = make("option",node.title + " · " + id);
+    option.value = id;
+    select.append(option);
+  }
+  targetLabel.append(select);
+  const reasonLabel = make("label","What rule should change, and why?");
+  const reason = make("textarea");
+  reason.required = true;
+  reason.maxLength = 4000;
+  reasonLabel.append(reason);
+  if (alternatives) {
+    targetLabel.hidden = true;
+    targetLabel.style.display = "none";
+    add(form,"p","Propose " + edge.label + " for this pending decision.");
+  } else {
+    add(form,"p",edge.label + " currently goes to " + workflow.nodes[edge.target].title + ".");
+  }
+  const submit = make("button","Stage edit","primary");
+  submit.type = "submit";
+  form.append(targetLabel,reasonLabel,submit);
+  form.addEventListener("submit",event => {
+    event.preventDefault();
+    const explanation = reason.value.trim();
+    if (!explanation || (!alternatives && !select.value)) return;
+    const id = globalThis.crypto?.randomUUID?.() ?? "edit-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+    const node = workflow.nodes[selected];
+    edits.push({
+      id, kind:alternatives ? "propose-option" : "change-transition", workflow:activeId,
+      node:selected, decision:node.decision ?? null, branch:edge.key,
+      before:alternatives ? null : edge.target, after:alternatives ? edge.target : select.value, reason:explanation
+    });
+    announce("Edit staged. Open Feedback to review and export it.");
+    render();
+  });
+  panel.append(form);
+  reason.focus();
+}
+function inspector(workflow, trace) {
+  const panel = make("aside","","pane");
+  panel.id = "inspector";
+  panel.tabIndex = -1;
+  const node = workflow.nodes[selected];
+  add(panel,"h2",node.title);
+  add(panel,"p",node.detail);
+  if (node.workflow) panel.append(button("Open " + workflows[node.workflow].title,
+    () => navigate("workflow",node.workflow),"text-button"));
+  if (node.decision) {
+    const record = make("div","","record");
+    decisionSource(record,node.decision);
+    panel.append(record);
+  }
+  const steps = transitions(node);
+  if (node.kind === "pending" && steps.length) {
+    add(panel,"h3","Compare alternatives");
+    const options = make("div","","stack");
+    for (const edge of steps) {
+      const hypothetical = traceWorkflow(workflow,facts,{...choices,[selected]:edge.key});
+      const card = make("div","","choice");
+      add(card,"strong",edge.label);
+      if (hypothetical.path.includes(selected)) {
+        add(card,"div",traceLabel(workflow,hypothetical),"short");
+        const tail = hypothetical.path.slice(hypothetical.path.indexOf(selected)+1);
+        add(card,"div",tail.map(id => workflow.nodes[id].title).join(" → "),"short muted");
+      } else {
+        add(card,"div","Trace a case that reaches this decision to compare this path.","short muted");
+      }
+      card.append(button("Follow this option",() => {
+        choices[selected] = edge.key;
+        traceCase(workflow);
+      }));
+      card.append(button("Propose this option",() => feedbackForm(workflow,panel,edge,true)));
+      options.append(card);
+    }
+    if (choices[selected]) options.append(button("Clear selected option",() => {
+      delete choices[selected];
+      traceCase(workflow);
+    }));
+    panel.append(options);
+  }
+  if (steps.length) {
+    add(panel,"h3","Transitions");
+    for (const edge of steps) {
+      const row = make("div","","row short");
+      add(row,"span",edge.label + " →");
+      row.append(button(workflow.nodes[edge.target].title,() => inspect(edge.target),"text-button"));
+      row.append(button("Edit",() => feedbackForm(workflow,panel,edge,false),"text-button"));
+      panel.append(row);
+    }
+  }
+  if (trace) {
+    add(panel,"h3","Case trace");
+    const list = make("ol","","trail short");
+    for (const id of trace.path) {
+      const item = make("li");
+      item.append(button(workflow.nodes[id].title,() => inspect(id),"text-button"));
+      list.append(item);
+    }
+    panel.append(list);
+  }
+  return panel;
+}
+function workflowView() {
+  const workflow = workflows[activeId];
+  const trace = running ? traceWorkflow(workflow,facts,choices) : null;
+  add(screen,"h2",workflow.title);
+  add(screen,"p",workflow.summary,"muted");
+  screen.append(caseControls(workflow));
+  if (trace) add(screen,"p",traceLabel(workflow,trace),trace.status === "outcome" ? "note" : "note pending");
+  const work = make("div","","work");
+  const left = make("section","","pane");
+  add(left,"p","Solid lines show the modeled flow. Gold dashes show pending alternatives. Purple dashes show staged edits.","short muted");
+  left.append(diagram(workflow,trace));
+  work.append(left,inspector(workflow,trace));
+  screen.append(work);
+}
+function downloadFeedback() {
+  const payload = {format:"chart-map.feedback.v1",map:map.id,revision,edits};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)+"\n"],{type:"application/json"}));
+  const link = make("a");
+  link.href = url;
+  link.download = "chart-map-feedback.json";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),10000);
+  announce("Feedback exported. Submit the file to the Chart Map skill for Wayfinder issue review.");
+}
+function feedbackView() {
+  add(screen,"h2","Diagram feedback");
+  const exportButton = button("Export feedback",downloadFeedback,"primary");
+  exportButton.disabled = !edits.length;
+  screen.append(exportButton);
+  if (!edits.length) add(screen,"p","Stage a transition edit or propose a pending option from a workflow.","note");
+  for (const edit of edits) {
+    const workflow = workflows[edit.workflow];
+    const card = make("section","","record");
+    add(card,"strong",workflow.title + " · " + workflow.nodes[edit.node].title);
+    const label = transitions(workflow.nodes[edit.node]).find(edge => edge.key === edit.branch)?.label || edit.branch;
+    if (edit.before !== null) add(card,"p",label + " · " + workflow.nodes[edit.before].title + " → " + workflow.nodes[edit.after].title);
+    else add(card,"p","Proposed option · " + label);
+    add(card,"p",edit.reason);
+    card.append(button("Remove",() => {
+      edits = edits.filter(entry => entry.id !== edit.id);
+      render();
+    }));
+    screen.append(card);
+  }
+}
+function render() {
+  draw = null;
+  nav.replaceChildren();
+  const tabs = [["overview","Overview"],["decisions","Wayfinder decisions"],["feedback","Feedback ("+edits.length+")"]];
+  if (activeId) tabs.splice(1,0,["workflow",workflows[activeId].title]);
+  for (const [target,label] of tabs) {
+    const control = button(label,() => navigate(target));
+    if (view === target) control.setAttribute("aria-current","page");
+    nav.append(control);
+  }
+  screen.replaceChildren();
+  if (view === "workflow") workflowView();
+  else if (view === "decisions") decisionOverview();
+  else if (view === "feedback") feedbackView();
+  else overview();
+  draw?.();
+}
+window.addEventListener("resize",() => draw?.());
+document.title = map.title + " · Chart Map";
+document.getElementById("map-title").textContent = map.title;
+document.getElementById("destination").textContent = map.destination;
+source(document.getElementById("map-source"),map.source,"Open Wayfinder map");
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+{
+  "map": {
+    "id": "example:notifications",
+    "title": "Notification system",
+    "destination": "Agree on delivery behavior before building the notification service."
+  },
+  "decisions": {
+    "precedence": {
+      "title": "Which rule wins when an urgent notification arrives during quiet hours?",
+      "state": "open",
+      "summary": "Select whether urgency overrides quiet hours."
+    },
+    "deferred": {
+      "title": "Where does a deferred notification go?",
+      "state": "resolved",
+      "summary": "Hold it until quiet hours end."
+    },
+    "preferences": {
+      "title": "When do preference changes take effect?",
+      "state": "resolved",
+      "summary": "Use the new preferences for the next notification."
+    }
+  },
+  "workflows": {
+    "delivery": {
+      "title": "Notification delivery",
+      "summary": "Route incoming notifications using urgency and quiet hours.",
+      "entry": "receive",
+      "facts": {
+        "urgent": "Urgent",
+        "inQuietHours": "During quiet hours"
+      },
+      "nodes": {
+        "receive": {
+          "title": "Receive notification",
+          "kind": "step",
+          "next": "precedence"
+        },
+        "precedence": {
+          "title": "Choose rule precedence",
+          "kind": "pending",
+          "decision": "precedence",
+          "options": {
+            "quiet-first": {
+              "title": "Check quiet hours first",
+              "next": "quiet-first"
+            },
+            "urgent-first": {
+              "title": "Check urgency first",
+              "next": "urgency-first"
+            }
+          }
+        },
+        "quiet-first": {
+          "title": "During quiet hours?",
+          "kind": "condition",
+          "fact": "inQuietHours",
+          "yes": "defer",
+          "no": "urgency-second"
+        },
+        "urgency-first": {
+          "title": "Urgent?",
+          "kind": "condition",
+          "fact": "urgent",
+          "yes": "send-urgent",
+          "no": "quiet-second"
+        },
+        "urgency-second": {
+          "title": "Urgent?",
+          "kind": "condition",
+          "fact": "urgent",
+          "yes": "send-urgent",
+          "no": "send-normal"
+        },
+        "quiet-second": {
+          "title": "During quiet hours?",
+          "kind": "condition",
+          "fact": "inQuietHours",
+          "yes": "defer",
+          "no": "send-normal"
+        },
+        "defer": {
+          "title": "Defer until quiet hours end",
+          "kind": "outcome",
+          "decision": "deferred"
+        },
+        "send-urgent": {
+          "title": "Send now as urgent",
+          "kind": "outcome"
+        },
+        "send-normal": {
+          "title": "Send now",
+          "kind": "outcome"
+        }
+      }
+    },
+    "preferences": {
+      "title": "Notification preferences",
+      "summary": "Apply the saved preferences to upcoming notifications.",
+      "entry": "save",
+      "facts": {},
+      "nodes": {
+        "save": {
+          "title": "Save preferences",
+          "kind": "step",
+          "next": "apply"
+        },
+        "apply": {
+          "title": "Use preferences for the next notification",
+          "kind": "outcome",
+          "decision": "preferences",
+          "workflow": "delivery"
+        }
+      }
+    }
+  }
+}

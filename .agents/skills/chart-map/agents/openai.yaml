@@ -1,0 +1,6 @@
+interface:
+  display_name: "Chart Map"
+  short_description: "Explore workflows from a Wayfinder map"
+  default_prompt: "Use $chart-map to chart the intended workflows in this Wayfinder map."
+policy:
+  allow_implicit_invocation: false
