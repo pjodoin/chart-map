@@ -1,0 +1,174 @@
+<section id="__ROOT__" aria-labelledby="__ROOT__-title">
+  <header class="grill-header">
+    <div>
+      <p class="grill-kicker">Grill with Chart</p>
+      <h2 id="__ROOT__-title" data-title></h2>
+    </div>
+    <p class="grill-round" data-round></p>
+  </header>
+
+  <section class="grill-briefing" aria-labelledby="__ROOT__-briefing">
+    <h3 id="__ROOT__-briefing">Round briefing</h3>
+    <div data-briefing></div>
+  </section>
+
+  <div class="grill-workspace">
+    <form data-form aria-labelledby="__ROOT__-questions">
+      <h3 id="__ROOT__-questions">Questions you can answer now</h3>
+      <nav class="grill-pager" data-question-pager aria-label="Question navigation">
+        <button type="button" class="grill-secondary cursor-interaction" data-question-step="-1" aria-label="Previous question">‹ Previous</button>
+        <p class="grill-muted" data-question-position aria-live="polite"></p>
+        <button type="button" class="grill-secondary cursor-interaction" data-question-step="1" aria-label="Next question">Next ›</button>
+      </nav>
+      <div data-questions></div>
+      <nav class="grill-pager grill-pager-bottom" data-question-pager aria-label="Question navigation after the workflow">
+        <button type="button" class="grill-secondary cursor-interaction" data-question-step="-1" aria-label="Previous question">‹ Previous</button>
+        <button type="button" class="grill-secondary cursor-interaction" data-question-step="1" aria-label="Next question">Next ›</button>
+      </nav>
+      <div class="grill-actions">
+        <button type="submit" class="grill-primary cursor-interaction" disabled>Save round</button>
+        <span data-status class="grill-muted" aria-live="polite"></span>
+      </div>
+      <p data-save-status class="grill-muted" role="status"></p>
+    </form>
+
+  </div>
+
+  <section class="grill-saved" data-saved hidden aria-labelledby="__ROOT__-saved-title">
+    <h3 id="__ROOT__-saved-title">Saved round</h3>
+    <dl data-records></dl>
+    <p data-saved-diagrams class="grill-muted" hidden></p>
+    <div class="grill-actions">
+      <button type="button" data-review class="grill-primary cursor-interaction">Ask agent to review</button>
+      <button type="button" data-case-review class="grill-secondary cursor-interaction" hidden>Ask agent to update cases</button>
+      <span data-review-status class="grill-muted" role="status"></span>
+    </div>
+  </section>
+</section>
+
+<style>
+  #__ROOT__ {
+    --gc-page: light-dark(#f4f5f7, #1b2028);
+    --gc-paper: light-dark(#fff, #232a34);
+    --gc-ink: light-dark(#202731, #edf1f6);
+    --gc-muted: light-dark(#546171, #b6c2d2);
+    --gc-line: light-dark(#c6ced8, #515e70);
+    --gc-accent: light-dark(#304f7b, #b1c9ed);
+    --gc-on-accent: light-dark(#fff, #17263b);
+    --gc-selected: light-dark(#e7edf8, #303e53);
+    font-family: inherit;
+    color: var(--gc-ink);
+    background: var(--gc-page);
+    border: 1px solid var(--gc-line);
+    border-radius: 14px;
+    overflow-wrap: anywhere;
+  }
+  #__ROOT__ * { box-sizing: border-box; }
+  #__ROOT__ [hidden] { display: none !important; }
+  #__ROOT__ :is(h2,h3,p,figure) { margin: 0; color: inherit; }
+  #__ROOT__ h2 { font-size: 1.65em; font-weight: 500; }
+  #__ROOT__ h3 { font-size: 1em; font-weight: 500; }
+  #__ROOT__ .grill-muted { color: var(--gc-muted); }
+  #__ROOT__ :is(.grill-kicker,.grill-round) { color: var(--gc-accent); font-size: .9em; }
+  #__ROOT__ .grill-header { display: flex; justify-content: space-between; gap: 12px; padding: 18px 18px 16px; }
+  #__ROOT__ .grill-round { flex: none; align-self: end; }
+  #__ROOT__ .grill-workspace { border-top: 1px solid var(--gc-line); }
+  #__ROOT__ :is(.grill-briefing,[data-form],.grill-saved) { padding: 16px 18px; min-width: 0; }
+  #__ROOT__ .grill-briefing { border-top: 1px solid var(--gc-line); }
+  #__ROOT__ :is([data-briefing],.grill-sources,.grill-pending,.grill-case-editor) > p { margin-top: 6px; }
+  #__ROOT__ .grill-sources { margin-top: 9px; color: var(--gc-muted); }
+  #__ROOT__ .grill-sources a { color: var(--gc-accent); }
+  #__ROOT__ .grill-pending { margin-top: 8px; border-top: 1px solid var(--gc-line); padding-top: 8px; }
+  #__ROOT__ .grill-case-editor { margin-top: 9px; }
+  #__ROOT__ .grill-case-editor label { display: block; margin-top: 6px; }
+  #__ROOT__ [data-form] { background: var(--gc-paper); }
+  #__ROOT__ .grill-pager { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  #__ROOT__ .grill-pager-bottom { margin-top: 12px; }
+  #__ROOT__ [data-question-position] { text-align: center; }
+  #__ROOT__ fieldset { border: 0; margin: 18px 0 0; padding: 0; min-width: 0; }
+  #__ROOT__ legend { padding: 0; margin-bottom: 5px; font-weight: 500; }
+  #__ROOT__ .grill-question-context { display: grid; gap: 6px; margin: 0 0 8px; color: var(--gc-muted); }
+  #__ROOT__ .grill-option { display: flex; align-items: start; gap: 8px; padding: 4px 0; }
+  #__ROOT__ input[type="radio"] { flex: none; accent-color: var(--gc-accent); margin-top: .3em; }
+  #__ROOT__ .grill-recommend { display: block; color: var(--gc-accent); }
+  #__ROOT__ :is(summary,button) { font: inherit; }
+  #__ROOT__ .grill-other { margin-top: 4px; color: var(--gc-muted); }
+  #__ROOT__ .grill-other[open] > summary { margin-bottom: 3px; }
+  #__ROOT__ textarea {
+    display: block; width: 100%; min-width: 0; margin-top: 6px; padding: 7px 9px;
+    font: inherit; color: var(--gc-ink); background: var(--gc-paper);
+    border: 1px solid var(--gc-line); border-radius: 6px; resize: vertical;
+  }
+  #__ROOT__ .grill-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 13px; }
+  #__ROOT__ .grill-primary { min-height: 34px; padding: 5px 11px; color: var(--gc-on-accent); background: var(--gc-accent); border: 1px solid var(--gc-accent); border-radius: 7px; }
+  #__ROOT__ .grill-primary:disabled { opacity: .56; }
+  #__ROOT__ .grill-flow { margin-top: 10px; padding: 12px; border: 1px solid var(--gc-line); border-radius: 8px; background: var(--gc-page); }
+  #__ROOT__ .grill-workflow-title { margin: 0; font: inherit; font-weight: 500; }
+  #__ROOT__ .grill-diagram-tools { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }
+  #__ROOT__ :is(.grill-secondary,.grill-editor select) {
+    border: 1px solid var(--gc-line); border-radius: 6px; background: var(--gc-paper);
+    color: var(--gc-ink); min-height: 34px; padding: 4px 8px; min-width: 0; max-width: 100%; font: inherit;
+  }
+  #__ROOT__ .grill-secondary[aria-expanded="true"] { border-color: var(--gc-accent); background: var(--gc-selected); }
+  #__ROOT__ .grill-secondary:disabled { opacity: .6; }
+  #__ROOT__ .grill-path-controls { display: flex; flex-wrap: wrap; gap: 6px 9px; align-items: center; }
+  #__ROOT__ .grill-path-controls label { display: inline-flex; gap: 4px; align-items: center; }
+  #__ROOT__ .grill-path-controls input { accent-color: var(--gc-accent); }
+  #__ROOT__ .grill-chart-note:not(:empty) { margin-top: 8px; color: var(--gc-muted); }
+  #__ROOT__ .grill-flow figure { margin-top: 12px; }
+  #__ROOT__ .grill-lead-in { max-width: 27em; margin: 0 auto; }
+  #__ROOT__ :is(.grill-node,.grill-route-title) {
+    padding: 6px 8px; border: 1px solid var(--gc-line); border-radius: 7px; background: var(--gc-paper);
+    text-align: center; min-width: 0;
+  }
+  #__ROOT__ .grill-node-type { display: block; color: var(--gc-muted); }
+  #__ROOT__ .grill-node[data-kind="decision"] { border-color: var(--gc-accent); background: var(--gc-selected); }
+  #__ROOT__ .grill-node[data-kind="wait"] { border-style: dashed; }
+  #__ROOT__ .grill-node[data-kind="result"] { border-bottom: 3px solid var(--gc-accent); }
+  #__ROOT__ .grill-node-list { list-style: none; padding: 0; margin: 0; }
+  #__ROOT__ .grill-trunk,
+  #__ROOT__ .grill-node-list .grill-node + .grill-node::before {
+    content: ""; position: absolute; width: 1px; height: 12px; background: var(--gc-line); left: 50%; bottom: 100%;
+  }
+  #__ROOT__ .grill-trunk { position: relative; left: auto; bottom: auto; margin: auto; }
+  #__ROOT__ .grill-node-list .grill-node { position: relative; }
+  #__ROOT__ .grill-node-list .grill-node + .grill-node { margin-top: 12px; }
+  #__ROOT__ .grill-fork { display: flex; gap: 8px; position: relative; }
+  #__ROOT__ .grill-fork::before {
+    content: ""; position: absolute; top: 0; left: var(--fork-start,50%); right: var(--fork-end,50%);
+    border-top: 1px solid var(--gc-line);
+  }
+  #__ROOT__ .grill-arm { flex: 1 1 0; min-width: 0; }
+  #__ROOT__ .grill-route-title { margin: 0; font: inherit; font-weight: 500; }
+  #__ROOT__ [data-preview] .grill-route-title { background: var(--gc-selected); border-color: var(--gc-accent); }
+  #__ROOT__ .grill-route .grill-node-list { margin-top: 0; }
+  #__ROOT__ .grill-later { display: block; margin-top: 6px; color: var(--gc-muted); }
+  #__ROOT__ .grill-shared-label { margin-bottom: 6px; text-align: center; color: var(--gc-muted); }
+  #__ROOT__ .grill-editor { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--gc-line); }
+  #__ROOT__ .grill-editor-target { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  #__ROOT__ .grill-editor-steps { display: grid; gap: 8px; margin-top: 8px; }
+  #__ROOT__ .grill-editor-step { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 5px 8px; align-items: start; }
+  #__ROOT__ .grill-editor-step textarea { margin: 0; }
+  #__ROOT__ .grill-editor-buttons { display: flex; flex-wrap: wrap; gap: 4px; grid-column: 1 / -1; }
+  #__ROOT__ [data-saved-diagrams]:not(:empty) { margin-top: 8px; }
+  #__ROOT__ .grill-saved { border-top: 1px solid var(--gc-line); }
+  #__ROOT__ .grill-saved dl { margin: 8px 0 0; }
+  #__ROOT__ .grill-saved dt { margin-top: 6px; font-weight: 500; }
+  #__ROOT__ .grill-saved dd { margin: 1px 0 0; color: var(--gc-muted); white-space: pre-wrap; }
+  #__ROOT__ [data-save-status]:not(:empty) { margin-top: 7px; }
+  #__ROOT__ .grill-custom-note { margin: 6px 0; }
+  @media (max-width: 520px) {
+    #__ROOT__ .grill-fork { flex-direction: column; padding-left: 12px; border-left: 1px solid var(--gc-line); }
+    #__ROOT__ .grill-fork::before { display: none; }
+    #__ROOT__ .grill-fork > .grill-arm > .grill-trunk { margin-left: 9px; }
+    #__ROOT__ .grill-editor-step { grid-template-columns: minmax(0,1fr); }
+  }
+  @media (pointer: coarse) {
+    #__ROOT__ :is(button,.grill-option,summary) { min-height: 44px; }
+    #__ROOT__ textarea { font-size: 16px; }
+  }
+</style>
+
+<script>
+__CANVAS_SCRIPT__
+</script>

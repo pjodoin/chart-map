@@ -1,0 +1,91 @@
+{
+  "interview": {
+    "id": "workshop-waitlist",
+    "title": "Workshop waitlist"
+  },
+  "round": 2,
+  "briefing": {
+    "summary": [
+      "A cancellation creates a seat offer for the earliest eligible signup. People can join the waitlist with an email address.",
+      "This round settles how long to hold an offered seat and when to verify a waitlist email. The workflow cases are illustrative."
+    ],
+    "deferred": [
+      {
+        "id": "organizer-override",
+        "title": "Can organizers override the waitlist?",
+        "note": "We need to check the organizer permissions model.",
+        "trigger": "the permissions review is available"
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "offer-duration",
+      "title": "Should the first person get 24 hours to claim the seat?",
+      "chartTitle": "Claiming an offered seat",
+      "context": [
+        "The waitlist serves people in signup order. A longer exclusive window gives the first person a fair chance, while a shorter one reaches the rest of the queue sooner."
+      ],
+      "before": [
+        ["prior", "An attendee cancels and one seat opens."],
+        ["case", "The first eligible person receives an offer at noon and replies four hours later."],
+        ["decision", "Has the exclusive offer expired?"]
+      ],
+      "options": [
+        {
+          "id": "day",
+          "name": "24 hours",
+          "label": "Hold the seat for 24 hours",
+          "reason": "Gives the first person time to respond through a normal workday.",
+          "steps": [["wait", "Wait for a response until noon tomorrow."], ["result", "The four-hour reply claims the seat."]]
+        },
+        {
+          "id": "two-hours",
+          "name": "Two hours",
+          "label": "Hold the seat for two hours",
+          "steps": [["wait", "The offer expires at 2 p.m."], ["result", "The seat is offered to the next person before the reply."]]
+        },
+        {
+          "id": "one-hour",
+          "name": "One hour",
+          "label": "Hold the seat for one hour",
+          "steps": [["wait", "The offer expires at 1 p.m."], ["result", "The next person gets the offer one hour sooner."]]
+        }
+      ]
+    },
+    {
+      "id": "email-verification",
+      "title": "Should an email be verified before it earns a place?",
+      "chartTitle": "Verifying a waitlist signup",
+      "context": [
+        "An email address is enough to start signup. Verification keeps errors out of the queue, but timing affects people who can’t open their email right away."
+      ],
+      "before": [
+        ["prior", "A full workshop offers a waitlist."],
+        ["case", "An attendee submits their email now and opens the verification link two hours later."],
+        ["decision", "When does the attendee get a place?"]
+      ],
+      "options": [
+        {
+          "id": "verify-first",
+          "name": "Verify first",
+          "label": "Assign a place after verification",
+          "reason": "Keeps unverified addresses out of the active queue.",
+          "steps": [["action", "Email a verification link."], ["result", "The attendee gets a place two hours later."]]
+        },
+        {
+          "id": "provisional",
+          "name": "Provisional place",
+          "label": "Reserve a provisional place for 24 hours",
+          "steps": [["action", "Reserve the place and email a verification link."], ["result", "The two-hour reply keeps the original place."]]
+        },
+        {
+          "id": "verify-on-offer",
+          "name": "Verify at offer",
+          "label": "Verify once a seat is offered",
+          "steps": [["action", "Add the email to the active queue."], ["result", "The attendee verifies when they accept an offer."]]
+        }
+      ]
+    }
+  ]
+}

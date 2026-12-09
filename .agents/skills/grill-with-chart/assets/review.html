@@ -1,0 +1,98 @@
+<section id="__ROOT__" aria-labelledby="__ROOT__-title">
+  <header>
+    <p>Grill with Chart · Design review</p>
+    <h2 id="__ROOT__-title" data-title></h2>
+    <p data-confirmed hidden>Design confirmed</p>
+  </header>
+  <figure aria-labelledby="__ROOT__-flow-title">
+    <figcaption id="__ROOT__-flow-title">How the agreed design works</figcaption>
+    <div data-flow></div>
+  </figure>
+  <section>
+    <h3>Design decisions</h3>
+    <dl data-summary></dl>
+    <ul data-sources hidden></ul>
+  </section>
+  <section data-open-section hidden>
+    <h3>Open items</h3>
+    <ul data-open></ul>
+  </section>
+  <section data-actions>
+    <label for="__ROOT__-notes">Changes you want before confirming</label>
+    <textarea id="__ROOT__-notes" rows="2" maxlength="3000"></textarea>
+    <div class="grill-review-buttons">
+      <button type="button" class="grill-review-primary cursor-interaction" data-confirm>Confirm design</button>
+      <button type="button" class="cursor-interaction" data-changes disabled>Send requested changes</button>
+    </div>
+    <p data-status role="status"></p>
+  </section>
+</section>
+
+<style>
+  #__ROOT__ {
+    --review-page: light-dark(#f4f5f7, #1b2028);
+    --review-paper: light-dark(#fff, #232a34);
+    --review-ink: light-dark(#202731, #edf1f6);
+    --review-muted: light-dark(#546171, #b6c2d2);
+    --review-line: light-dark(#c6ced8, #515e70);
+    --review-accent: light-dark(#304f7b, #b1c9ed);
+    --review-on-accent: light-dark(#fff, #17263b);
+    color: var(--review-ink); background: var(--review-page);
+    border: 1px solid var(--review-line); border-radius: 12px; overflow-wrap: anywhere;
+  }
+  #__ROOT__ * { box-sizing: border-box; }
+  #__ROOT__ [hidden] { display: none !important; }
+  #__ROOT__ :is(h2,h3,h4,p,dl,dd,ol,ul,figure) { margin: 0; }
+  #__ROOT__ :is(h2,h3,h4,figcaption,dt) { font-weight: 500; }
+  #__ROOT__ :is(h3,h4,figcaption) { font-size: 1em; }
+  #__ROOT__ :is(header,figure,section) { padding: 13px 16px; }
+  #__ROOT__ > :not(header) { border-top: 1px solid var(--review-line); }
+  #__ROOT__ header p { color: var(--review-muted); }
+  #__ROOT__ dl { display: grid; grid-template-columns: minmax(0,10em) minmax(0,1fr); gap: 8px 14px; margin-top: 8px; }
+  #__ROOT__ a { color: var(--review-accent); }
+  #__ROOT__ ul { margin-top: 7px; padding-left: 19px; }
+  #__ROOT__ .grill-review-flow { margin-top: 8px; }
+  #__ROOT__ .grill-review-steps { list-style: none; padding: 0; }
+  #__ROOT__ .grill-review-main { max-width: 32em; margin: 0 auto; }
+  #__ROOT__ .grill-review-node {
+    padding: 6px 8px; border: 1px solid var(--review-line); border-radius: 7px;
+    background: var(--review-paper); text-align: center; min-width: 0;
+  }
+  #__ROOT__ .grill-review-node[data-kind="wait"] { border-style: dashed; }
+  #__ROOT__ .grill-review-node:is([data-kind="decision"],[data-kind="result"]) { border-color: var(--review-accent); }
+  #__ROOT__ .grill-review-node + .grill-review-node::before {
+    content: "↓"; display: block; color: var(--review-muted); margin: -19px auto 3px;
+  }
+  #__ROOT__ .grill-review-node + .grill-review-node { margin-top: 13px; }
+  #__ROOT__ .grill-review-junction { color: var(--review-muted); text-align: center; }
+  #__ROOT__ .grill-review-paths { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,11em),1fr)); gap: 8px; }
+  #__ROOT__ .grill-review-path { min-width: 0; }
+  #__ROOT__ .grill-review-path h4 { color: var(--review-accent); padding: 4px 8px; border-top: 1px solid var(--review-line); }
+  #__ROOT__ textarea {
+    display: block; width: 100%; margin: 5px 0 8px; padding: 7px 8px; resize: vertical;
+    font: inherit; color: var(--review-ink); background: var(--review-paper);
+    border: 1px solid var(--review-line); border-radius: 6px;
+  }
+  #__ROOT__ .grill-review-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  #__ROOT__ button {
+    min-height: 34px; padding: 5px 10px; font: inherit; border-radius: 6px;
+    border: 1px solid var(--review-line); color: var(--review-ink); background: var(--review-paper);
+  }
+  #__ROOT__ .grill-review-primary {
+    color: var(--review-on-accent); background: var(--review-accent); border-color: var(--review-accent);
+  }
+  #__ROOT__ button:disabled { opacity: .6; }
+  #__ROOT__ [data-status]:not(:empty) { margin-top: 7px; color: var(--review-muted); }
+  @media (max-width: 640px) {
+    #__ROOT__ dl { grid-template-columns: minmax(0,1fr); gap: 4px; }
+    #__ROOT__ dt:not(:first-child) { margin-top: 6px; }
+  }
+  @media (pointer: coarse) {
+    #__ROOT__ button { min-height: 44px; }
+    #__ROOT__ textarea { font-size: 16px; }
+  }
+</style>
+
+<script>
+__CANVAS_SCRIPT__
+</script>
